@@ -1,5 +1,7 @@
+#### main.py
 import os
 import zipfile
+import shutil
 from PIL import Image
 import streamlit as st
 from utils.helper import generate_16x9_images, generate_1x1_images
@@ -43,7 +45,21 @@ if st.button('Process'):
                 zipf.write(os.path.join(root, file), arcname=file)
 
     # Provide the zip file for download
-    st.download_button(label="Download ZIP File", data=open(zip_filename, 'rb').read(), 
-                       file_name=f"{output_folder_name}.zip", mime="application/zip" )
+    with open(zip_filename, 'rb') as f:
+        st.download_button(label="Download ZIP File", data=f.read(), 
+                           file_name=f"{output_folder_name}.zip", mime="application/zip")
 
-    st.success("Images have been processed and zipped successfully!")
+    # Cleanup: delete the created folder & input images
+    if os.path.exists(output_folder):
+        shutil.rmtree(output_folder)   # delete folder with contents
+
+    if os.path.exists(image_1x1_path):
+        os.remove(image_1x1_path)
+
+    if os.path.exists(image_16x9_path):
+        os.remove(image_16x9_path)
+
+    if os.path.exists(zip_filename):
+        os.remove(zip_filename)  # ✅ delete the zip as well
+
+    st.success("Images processed, zipped, and temporary files deleted successfully!")
