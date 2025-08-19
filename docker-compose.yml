@@ -10,3 +10,8 @@ services:
     labels:
       - "com.aioapp.description=Employee data reflection service"
       - "com.aioapp.vendor=AIOApp Inc."
+
+networks:
+  default:
+    external: true
+    name: aio_bridge
